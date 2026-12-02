@@ -39,4 +39,3 @@ Tabla de aportes: integrante | responsabilidad | tarjeta Trello | commits/PR | r
 No publicar credenciales; documentar configuración con ejemplos sin secretos. Defensa: mostrar flujo, persistencia en ambas bases, mapa, archivo, rutas; identificar código propio, explicar decisión y localizar evidencia GitHub/Trello.
 
 El DOCX inicial breve es distinto del informe final. Analyze/test/build/arranque de Fase 01 solo acreditan configuración, no funcionamiento del MVP. Fases posteriores requieren aprobación.
-

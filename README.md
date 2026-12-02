@@ -71,4 +71,3 @@ Firestore comparte misiones y mantiene privados los datos de cuenta. SQLite aís
 - [Reglas permanentes](AGENTS.md)
 
 El DOCX oficial establece entrega formal única tras siete días por Teams: informe máximo tres páginas, tabla de aportes, tres pruebas reales, video, demo y defensa. El estudiante indica además entrega inicial del 02/12/2026 a las 12:00 Bolivia. Son entregables distintos. El original se conserva localmente en `ARCHIVOS CONTEXTO IA/`, ignorado en Git.
-

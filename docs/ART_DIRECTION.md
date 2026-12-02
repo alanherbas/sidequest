@@ -35,4 +35,3 @@ Rangos opcionales Novato/Aventurero/Explorador/Experto/Leyenda urbana y logros p
 ## Revisión y accesibilidad
 
 Revisar moodboard, referencias, logo, paleta, tipografía/licencias, iconos, wireframes, componentes, pantallas y animaciones antes de decisiones finales. Contraste, texto legible, tamaño táctil, estados multimodales y rendimiento Android. Material sirve de base técnica personalizada. Figma opcional si facilita comparar propuestas; no es requisito de Fase 01.
-

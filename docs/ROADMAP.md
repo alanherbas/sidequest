@@ -17,4 +17,3 @@ Antes: explicar objetivo/tareas. Después: análisis, compilación/pruebas viabl
 Trello: Pendiente → En proceso → En revisión → Terminado; Bloqueado solo por impedimento real. No cerrar por fecha ni por instalar dependencias. Todos los roles al integrante único. P0 = requisito/plazo obligatorio; P1 = estructura/diseño necesario; P2 = refinamiento tras MVP.
 
 Riesgos: configuración externa, emulador incompatible, acceso docente a tablero privado, nombre académico pendiente y asignación nativa de miembros no habilitada por conector. Continuar tareas independientes y documentar solución.
-

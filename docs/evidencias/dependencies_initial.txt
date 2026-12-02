@@ -1,19 +1,19 @@
-﻿Showing outdated packages.
+Showing outdated packages.
 [*] indicates versions that are not the latest available.
 
-Package Name              Current  Upgradable  Resolvable  Latest  
+Package Name              Current  Upgradable  Resolvable  Latest
 
-direct dependencies:     
-cupertino_icons           *1.0.9   *1.0.9      2.0.0       2.0.0   
+direct dependencies:
+cupertino_icons           *1.0.9   *1.0.9      2.0.0       2.0.0
 
 dev_dependencies: all up-to-date.
 
-transitive dependencies: 
-material_color_utilities  *0.13.0  *0.13.0     *0.13.0     0.13.1  
-vector_math               *2.4.3   2.4.4       2.4.4       2.4.4   
+transitive dependencies:
+material_color_utilities  *0.13.0  *0.13.0     *0.13.0     0.13.1
+vector_math               *2.4.3   2.4.4       2.4.4       2.4.4
 
 transitive dev_dependencies:
-test_api                  *0.7.14  *0.7.14     *0.7.14     0.7.15  
+test_api                  *0.7.14  *0.7.14     *0.7.14     0.7.15
 
 1 upgradable dependency is locked (in pubspec.lock) to an older version.
 To update it, use `flutter pub upgrade`.

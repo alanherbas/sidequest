@@ -29,4 +29,3 @@ Tablero: https://trello.com/b/t0qAOJB2/sidequest-proyecto-final-flutter. Listas 
 Actualizar DEV_LOG: fecha/fase, acciones, archivos, decisiones, comandos, resultados, bloqueos, commits y aprobación. Diferenciar pruebas automáticas, interacción automatizada en emulador y revisión humana del estudiante. No fabricar capturas ni usar simulaciones como integraciones. APK/build/secretos no se versionan.
 
 DOCX inicial: editable, texto negro, 1–2 páginas, párrafos normales y etiquetas en negrita; sin portada, encabezados/pies ni tablas complejas ni estilos de encabezado. Es distinto del informe final ≤3 páginas. Nombre académico pendiente de confirmación explícita.
-

@@ -1,0 +1,7 @@
+﻿commit fd71500511f9520db4e861f46559926270dbe651
+Author:     alanherbas <hra0036131@est.univalle.edu>
+AuthorDate: Wed Dec 2 11:22:45 2026 -0400
+Commit:     alanherbas <hra0036131@est.univalle.edu>
+CommitDate: Wed Dec 2 11:22:45 2026 -0400
+
+    chore: initialize SideQuest Flutter project and phase 01 planning

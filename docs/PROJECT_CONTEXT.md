@@ -46,4 +46,3 @@ Ideas conceptuales: Sobre las nubes (mirador/atardecer), Una nueva taza (cafeter
 ## Integrante
 
 Individual. Nombre académico completo pendiente. Cuenta Trello Alan Herbas / hra0036131; Git alanherbas. Todos los roles: planificación, análisis, UI/UX, Flutter, arquitectura, datos, integraciones, Git/Trello, pruebas y documentación. Debe comprender y defender todo el sistema; sin institución/docente inventados.
-

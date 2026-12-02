@@ -1,0 +1,11 @@
+﻿Validacion DOCX inicial - 02/12/2026, Bolivia.
+Apertura real mediante Word COM 16.0: correcta.
+Word ComputeStatistics(2): 2 paginas.
+Word InlineShapes.Count: 1 imagen.
+Paquete Open XML: 6 entradas.
+Tablas: 0.
+Estilos de parrafo usados: Normal.
+Encabezados/pies: 0.
+Todo texto con color negro explicito o heredado de Normal; cuerpo 11 pt y titulo 16 pt.
+Una imagen incrustada: captura real android_after_tap.png.
+Sin aprobacion manual del estudiante. Exportacion PDF opcional no completada, no declarada verificada.
