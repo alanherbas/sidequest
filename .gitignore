@@ -49,6 +49,11 @@ app.*.map.json
 
 # Material de entrada local; no redistribuir el documento académico original.
 /ARCHIVOS CONTEXTO IA/
+# Documentos y herramientas de planificación de uso exclusivamente local.
+/docs/
+/AGENTS.md
+/tools/New-InitialPlanning.ps1
+/tools/initial_planning_content.json
 # Credenciales y archivos locales de configuración.
 .env
 .env.*
