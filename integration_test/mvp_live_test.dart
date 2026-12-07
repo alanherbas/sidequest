@@ -22,6 +22,7 @@ import 'package:sidequest/viewmodels/progress_viewmodel.dart';
 // en este mismo applicationId y una imagen autorizada en almacenamiento interno.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  binding.shouldPropagateDevicePointerEvents = true;
   testWidgets(
     'Recorrido Android real: publicar, mapa, aceptar, completar y recuperar SQLite',
     (tester) async {
@@ -49,8 +50,10 @@ void main() {
 
       await app.main();
       await tester.pump();
+      final hadSessionOnStart = FirebaseAuth.instance.currentUser != null;
       await until(
         () => find.text('MISIONES PARA DESCUBRIR').evaluate().isNotEmpty,
+        seconds: 300,
       );
       final account = FirebaseAuth.instance.currentUser;
       expect(
@@ -134,7 +137,7 @@ void main() {
       await tester.pump();
       await tester.enterText(find.byType(TextFormField).at(0), title);
       await tester.enterText(find.byType(TextFormField).at(1), description);
-      tester.testTextInput.hide();
+      FocusManager.instance.primaryFocus?.unfocus();
       await tester.pump();
       await tester.ensureVisible(find.text('PUBLICAR MISIÓN'));
       await screenshot('05_formulario_real');
@@ -209,7 +212,7 @@ void main() {
       expect(after.completedAt, before.completedAt);
       await progress.refresh();
       router().go('/log');
-      await tester.pump(const Duration(seconds: 1));
+      await until(() => find.textContaining('Hechas (').evaluate().isNotEmpty);
       await tester.tap(find.textContaining('Hechas ('));
       await tester.pump();
       await screenshot('09_questlog_sqlite_reabierto');
@@ -222,6 +225,7 @@ void main() {
               'completedAt': after.completedAt?.toUtc().toIso8601String(),
               'firestoreConfirmed': true,
               'profileConfirmed': true,
+              'loginWithExistingAccount': !hadSessionOnStart,
               'foreignProfileDenied': true,
               'questUpdateDenied': true,
               'incorrectPasswordDenied': true,

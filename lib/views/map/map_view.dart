@@ -80,7 +80,10 @@ class _MapViewState extends State<MapView> {
         }
         final target = snapshot.data;
         final items = [...board.quests];
-        if (target != null && !items.any((q) => q.id == target.id)) {
+        if (target != null) {
+          // La misión abierta desde detalle se dibuja al final, encima de otros
+          // marcadores que compartan las mismas coordenadas.
+          items.removeWhere((q) => q.id == target.id);
           items.add(target);
         }
         final center =

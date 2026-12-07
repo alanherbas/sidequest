@@ -26,6 +26,8 @@ La arquitectura separa `models/`, `views/`, `viewmodels/`, `repositories/`, `ser
 
 Entorno verificado: Flutter 3.50.0 stable y Dart 3.14.0. Requiere Android SDK y un dispositivo Android o emulador compatible de 64 bits.
 
+Instala Firebase CLI y FlutterFire CLI si todavía no están disponibles (`npm install -g firebase-tools` y `dart pub global activate flutterfire_cli`). Ejecuta `firebase login` con una cuenta que tenga acceso al proyecto. En PowerShell, si la política bloquea los lanzadores `.ps1`, usa `npm.cmd` y `firebase.cmd`; no es necesario cambiar la política del equipo.
+
 ```sh
 git clone https://github.com/alanherbas/sidequest.git
 cd sidequest
@@ -43,6 +45,8 @@ APK de desarrollo: `build/app/outputs/flutter-apk/app-debug.apk`.
 Firebase: habilitar correo/contraseña, crear Firestore y desplegar `firestore.rules` con `firebase deploy --only firestore --project <tu-proyecto-firebase>`. El proyecto académico configurado es `sidequest-alanherbas`. `google-services.json` y `firebase_options.dart` se generan localmente y no se versionan. Nunca publicar cuentas de servicio ni credenciales administrativas.
 
 Cloudinary utiliza un preset sin firma. Sus valores públicos pueden sustituirse al ejecutar con `--dart-define=CLOUDINARY_CLOUD_NAME=... --dart-define=CLOUDINARY_UPLOAD_PRESET=...`. Nunca incluir un API secret en Flutter. El cliente valida JPG/PNG/WebP y 5 MB. Configurar formatos permitidos y opciones restrictivas en el proveedor; un preset público puede ser abusado y no ofrece seguridad fuerte. Según la documentación de Cloudinary, no existe límite de tamaño por preset: el límite cliente no sustituye los límites de cuenta ni un backend firmado.
+
+Referencia de configuración: [Firebase para Flutter](https://firebase.google.com/docs/flutter/setup) y [presets de Cloudinary](https://cloudinary.com/documentation/upload_presets).
 
 Firestore guarda perfiles privados y misiones compartidas. SQLite guarda progreso personal por `user_id` y `quest_id`, con unicidad y estados activa/completada. La finalización es manual; no hay GPS obligatorio, sincronización de progreso entre dispositivos ni garantía de imágenes remotas offline. Si falla Firestore después de subir una foto, se conserva la URL para reintentar; pueden quedar imágenes huérfanas, sin borrado administrativo desde el cliente.
 
