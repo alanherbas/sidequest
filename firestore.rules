@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function text(value, min, max) {
+      return value is string && value.size() >= min && value.size() <= max;
+    }
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'username', 'email', 'createdAt'])
+        && request.resource.data.keys().hasAll(['uid', 'username', 'email', 'createdAt'])
+        && request.resource.data.uid == uid
+        && text(request.resource.data.username, 2, 60)
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+    match /quests/{questId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['id', 'title', 'description', 'category',
+          'imageUrl', 'latitude', 'longitude', 'createdBy', 'creatorName', 'createdAt'])
+        && request.resource.data.keys().hasAll(['id', 'title', 'description', 'category',
+          'imageUrl', 'latitude', 'longitude', 'createdBy', 'creatorName', 'createdAt'])
+        && request.resource.data.id == questId
+        && request.resource.data.createdBy == request.auth.uid
+        && text(request.resource.data.title, 4, 80)
+        && text(request.resource.data.description, 15, 1500)
+        && text(request.resource.data.creatorName, 2, 60)
+        && request.resource.data.category in ['exploration', 'nature', 'food', 'culture',
+          'wellness', 'photography', 'other']
+        && request.resource.data.imageUrl is string
+        && request.resource.data.imageUrl.size() <= 2048
+        && request.resource.data.imageUrl.matches('https://res[.]cloudinary[.]com/[^/]+/image/upload/.*')
+        && request.resource.data.latitude is number
+        && request.resource.data.latitude >= -90 && request.resource.data.latitude <= 90
+        && request.resource.data.longitude is number
+        && request.resource.data.longitude >= -180 && request.resource.data.longitude <= 180
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
