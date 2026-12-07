@@ -3,12 +3,14 @@ import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sidequest/main.dart' as app;
+import 'package:sidequest/firebase_options.dart';
 import 'package:sidequest/models/quest.dart';
 import 'package:sidequest/repositories/sqlite_progress_repository.dart';
 import 'package:sidequest/services/image_picker_service.dart';
@@ -63,6 +65,29 @@ void main() {
           .get(const GetOptions(source: Source.server));
       expect(profile.exists, isTrue);
       expect(profile.data()?['uid'], account.uid);
+      final negativeApp = await Firebase.initializeApp(
+        name: 'sidequest-negative-auth',
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+      final negativeAuth = FirebaseAuth.instanceFor(app: negativeApp);
+      try {
+        await expectLater(
+          negativeAuth.signInWithEmailAndPassword(
+            email: account.email!,
+            password: 'incorrecta-${DateTime.now().microsecondsSinceEpoch}',
+          ),
+          throwsA(
+            isA<FirebaseAuthException>().having(
+              (e) => e.code,
+              'code',
+              anyOf('invalid-credential', 'wrong-password'),
+            ),
+          ),
+        );
+        expect(negativeAuth.currentUser, isNull);
+      } finally {
+        await negativeApp.delete();
+      }
       await expectLater(
         FirebaseFirestore.instance
             .collection('users')
@@ -199,6 +224,7 @@ void main() {
               'profileConfirmed': true,
               'foreignProfileDenied': true,
               'questUpdateDenied': true,
+              'incorrectPasswordDenied': true,
               'sqliteReopened': true,
             }),
           );
