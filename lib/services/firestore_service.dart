@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/explorer.dart';
 import '../models/quest.dart';
+import '../core/utils/app_error.dart';
 
 class FirestoreService {
   FirestoreService(this.db);
@@ -49,10 +50,33 @@ class FirestoreService {
           })
           .timeout(const Duration(seconds: 25));
     }
+    // El correo solo se sincroniza después de verificarlo en Firebase Auth.
+    if (profile.data()?['email'] != user.email && user.email.isNotEmpty) {
+      await ref
+          .update({'email': user.email})
+          .timeout(const Duration(seconds: 25));
+    }
     return Explorer(
       uid: user.uid,
       email: user.email,
       username: profile.data()?['username'] as String? ?? user.username,
     );
+  }
+
+  Future<Explorer> updateProfile(Explorer user, String username) async {
+    final ref = db.collection('users').doc(user.uid);
+    await ref
+        .update({'username': username})
+        .timeout(const Duration(seconds: 25));
+    final saved = await ref
+        .get(const GetOptions(source: Source.server))
+        .timeout(const Duration(seconds: 20));
+    if (saved.metadata.hasPendingWrites ||
+        saved.data()?['username'] != username) {
+      throw const AppException(
+        'No pudimos confirmar el cambio. Vuelve a intentar.',
+      );
+    }
+    return Explorer(uid: user.uid, username: username, email: user.email);
   }
 }

@@ -31,27 +31,37 @@ class GameButton extends StatelessWidget {
 class SectionHeader extends StatelessWidget {
   const SectionHeader({
     super.key,
-    required this.eyebrow,
+    this.eyebrow,
     required this.title,
     this.subtitle,
   });
-  final String eyebrow, title;
+  final String title;
+  final String? eyebrow;
   final String? subtitle;
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
+      if (eyebrow != null) ...[
+        Text(
+          eyebrow!,
+          style: const TextStyle(
+            color: GameColors.lime,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.3,
+            fontSize: 13,
+          ),
+        ),
+        const SizedBox(height: 8),
+      ],
       Text(
-        eyebrow.toUpperCase(),
-        style: const TextStyle(
-          color: GameColors.lime,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 2,
-          fontSize: 11,
+        title,
+        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+          fontSize: 28,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.5,
         ),
       ),
-      const SizedBox(height: 8),
-      Text(title, style: Theme.of(context).textTheme.headlineMedium),
       if (subtitle != null) ...[
         const SizedBox(height: 8),
         Text(

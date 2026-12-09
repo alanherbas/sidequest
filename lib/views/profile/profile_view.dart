@@ -5,6 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../viewmodels/auth_viewmodel.dart';
 import '../../viewmodels/progress_viewmodel.dart';
 import '../../widgets/game_widgets.dart';
+import 'edit_profile_dialog.dart';
 
 class ProfileView extends StatelessWidget {
   const ProfileView({super.key});
@@ -16,10 +17,7 @@ class ProfileView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        const SectionHeader(
-          eyebrow: 'Ficha del explorador',
-          title: 'TÚ ERES\nPROTAGONISTA.',
-        ),
+        const SectionHeader(title: 'Tu perfil'),
         const SizedBox(height: 24),
         Container(
           padding: const EdgeInsets.all(24),
@@ -30,25 +28,82 @@ class ProfileView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.explore, size: 50, color: GameColors.lime),
+              const CircleAvatar(
+                radius: 24,
+                backgroundColor: GameColors.dark,
+                child: Icon(Icons.person_outline, color: GameColors.lime),
+              ),
               const SizedBox(height: 16),
               Text(
                 user?.username ?? 'Explorador',
-                style: Theme.of(context).textTheme.headlineMedium,
+                style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 8),
               Text(user?.email ?? ''),
               const SizedBox(height: 24),
-              Text(
-                '${progress.completedCount} MISIONES COMPLETADAS',
-                style: const TextStyle(
-                  color: GameColors.lime,
-                  fontWeight: FontWeight.w900,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: _ProfileStat(
+                      '${progress.completedCount}',
+                      'Completadas',
+                    ),
+                  ),
+                  Expanded(
+                    child: _ProfileStat('${progress.activeCount}', 'En curso'),
+                  ),
+                ],
               ),
-              const SizedBox(height: 10),
-              Text('${progress.activeCount} aventuras en curso'),
             ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        OutlinedButton.icon(
+          onPressed: auth.savingProfile || auth.busy
+              ? null
+              : () async {
+                  auth.clearProfileSaveError();
+                  final saved = await showDialog<bool>(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (_) => const EditProfileDialog(),
+                  );
+                  if (saved == true && context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          auth.pendingEmail == null
+                              ? 'Perfil guardado.'
+                              : 'Revisa el enlace enviado al nuevo correo.',
+                        ),
+                      ),
+                    );
+                  }
+                },
+          icon: const Icon(Icons.edit_outlined),
+          label: const Text('Editar cuenta'),
+        ),
+        if (auth.pendingEmail != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Text(
+              'Confirma el enlace enviado a ${auth.pendingEmail}. Tu correo actual se mantiene hasta verificar el nuevo.',
+            ),
+          ),
+        TextButton.icon(
+          onPressed: auth.profileBusy || auth.savingProfile
+              ? null
+              : auth.refreshAccount,
+          icon: auth.profileBusy
+              ? const SizedBox.square(
+                  dimension: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.refresh, size: 18),
+          label: Text(
+            auth.pendingEmail == null
+                ? 'Actualizar datos'
+                : 'Ya verifiqué mi correo',
           ),
         ),
         ErrorNotice(auth.profileError),
@@ -60,13 +115,13 @@ class ProfileView extends StatelessWidget {
         ErrorNotice(progress.error),
         const SizedBox(height: 18),
         const Text(
-          'Tus misiones publicadas se comparten en la nube. Tu progreso personal permanece en este dispositivo.',
-          style: TextStyle(height: 1.5),
+          'Tu progreso se conserva en este dispositivo.',
+          style: TextStyle(height: 1.5, color: Color(0xFFB6C9BC), fontSize: 13),
         ),
         const SizedBox(height: 24),
         ErrorNotice(auth.error),
         OutlinedButton.icon(
-          onPressed: auth.busy
+          onPressed: auth.busy || auth.savingProfile
               ? null
               : () async {
                   final confirmed = await showDialog<bool>(
@@ -96,4 +151,25 @@ class ProfileView extends StatelessWidget {
       ],
     );
   }
+}
+
+class _ProfileStat extends StatelessWidget {
+  const _ProfileStat(this.value, this.label);
+  final String value, label;
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        value,
+        style: const TextStyle(
+          fontSize: 24,
+          fontWeight: FontWeight.w700,
+          color: GameColors.lime,
+        ),
+      ),
+      const SizedBox(height: 3),
+      Text(label, style: const TextStyle(fontSize: 13)),
+    ],
+  );
 }

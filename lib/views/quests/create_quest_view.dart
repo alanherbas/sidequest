@@ -70,9 +70,8 @@ class _CreateQuestViewState extends State<CreateQuestView> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SectionHeader(
-                eyebrow: 'Comparte una experiencia',
-                title: 'CREA LA\nPRÓXIMA MISIÓN.',
-                subtitle: 'Un lugar, un objetivo y una historia que alguien más pueda vivir.',
+                title: 'Crea una misión',
+                subtitle: 'Comparte un lugar y una experiencia.',
               ),
               const SizedBox(height: 24),
               TextFormField(

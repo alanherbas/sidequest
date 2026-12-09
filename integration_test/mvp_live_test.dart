@@ -52,7 +52,7 @@ void main() {
       await tester.pump();
       final hadSessionOnStart = FirebaseAuth.instance.currentUser != null;
       await until(
-        () => find.text('MISIONES PARA DESCUBRIR').evaluate().isNotEmpty,
+        () => find.text('Misiones de la comunidad').evaluate().isNotEmpty,
         seconds: 300,
       );
       final account = FirebaseAuth.instance.currentUser;

@@ -50,6 +50,30 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<Explorer> recoverProfile() async => account!;
+  bool failProfileSave = false;
+  int profileSaves = 0;
+  bool failEmailChange = false;
+  String? requestedEmail;
+  @override
+  Future<void> requestEmailChange(String email, String password) async {
+    if (failEmailChange) throw StateError('Fallo de verificación controlado');
+    requestedEmail = email;
+  }
+
+  @override
+  Future<Explorer> refreshAccount() async => account!;
+  @override
+  Future<Explorer> updateProfile(String username) async {
+    profileSaves++;
+    if (failProfileSave) throw StateError('Fallo controlado');
+    final user = account!;
+    return account = Explorer(
+      uid: user.uid,
+      username: username,
+      email: user.email,
+    );
+  }
+
   @override
   Future<void> logout() async {
     emit(null);
