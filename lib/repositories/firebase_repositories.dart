@@ -63,6 +63,35 @@ class FirestoreQuestRepository implements QuestRepository {
   @override
   String newId() => store.quests.doc().id;
   @override
+  Future<Quest> update(Quest quest) async {
+    final ref = store.quests.doc(quest.id);
+    final fields = quest.toMap()
+      ..removeWhere(
+        (key, _) =>
+            ['id', 'createdBy', 'creatorName', 'createdAt'].contains(key),
+      );
+    await ref.update(fields).timeout(const Duration(seconds: 25));
+    final saved = await ref
+        .get(const GetOptions(source: Source.server))
+        .timeout(const Duration(seconds: 20));
+    if (!saved.exists || saved.metadata.hasPendingWrites) {
+      throw const AppException('No se pudo confirmar la edición.');
+    }
+    return store.decode(saved);
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    final ref = store.quests.doc(id);
+    final existing = await ref.get(const GetOptions(source: Source.server));
+    if (!existing.exists) return;
+    await ref.delete().timeout(const Duration(seconds: 25));
+    if ((await ref.get(const GetOptions(source: Source.server))).exists) {
+      throw const AppException('No se pudo confirmar el borrado.');
+    }
+  }
+
+  @override
   Future<Quest> publish({
     required String id,
     required String title,

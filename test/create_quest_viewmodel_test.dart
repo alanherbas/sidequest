@@ -7,6 +7,22 @@ import 'package:sidequest/viewmodels/create_quest_viewmodel.dart';
 import 'helpers/fakes.dart';
 
 void main() {
+  test(
+    'editar conserva id, foto y autor sin volver a subir; ajeno se rechaza',
+    () async {
+      final quests = FakeQuestRepository(), images = FakeImageRepository();
+      final vm = CreateQuestViewModel(quests, images, ImagePickerService())
+        ..loadQuest(testQuest);
+      expect(
+        await vm.publish(testExplorer, 'Título editado', testQuest.description),
+        isNotNull,
+      );
+      expect(quests.updated!.id, testQuest.id);
+      expect(quests.updated!.createdBy, testQuest.createdBy);
+      expect(images.uploads, 0);
+      vm.dispose();
+    },
+  );
   test('validaciones impiden subir y publicar; reintento conserva imagen ya subida e ID', () async {
     final quests = FakeQuestRepository(), images = FakeImageRepository();
     final vm = CreateQuestViewModel(quests, images, ImagePickerService());

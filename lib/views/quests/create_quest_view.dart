@@ -45,14 +45,23 @@ class _CreateQuestViewState extends State<CreateQuestView> {
     final vm = context.read<CreateQuestViewModel>();
     final quest = await vm.publish(user, _title.text, _description.text);
     if (!mounted || quest == null) return;
+    final editing = vm.editingQuest != null;
     vm.reset();
     _title.clear();
     _description.clear();
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('¡Misión publicada y confirmada en la nube!'),
+      SnackBar(
+        content: Text(
+          editing
+              ? 'Cambios guardados en la nube.'
+              : '¡Misión publicada y confirmada en la nube!',
+        ),
       ),
     );
+    if (editing) {
+      context.pop();
+      return;
+    }
     context.go('/explore');
     context.push('/quest/${quest.id}');
   }
@@ -69,9 +78,13 @@ class _CreateQuestViewState extends State<CreateQuestView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SectionHeader(
-                title: 'Crea una misión',
-                subtitle: 'Comparte un lugar y una experiencia.',
+              SectionHeader(
+                title: vm.editingQuest == null
+                    ? 'Crea una misión'
+                    : 'Editar misión',
+                subtitle: vm.editingQuest == null
+                    ? 'Comparte un lugar y una experiencia.'
+                    : 'Actualiza los datos de tu publicación.',
               ),
               const SizedBox(height: 24),
               TextFormField(
@@ -133,6 +146,8 @@ class _CreateQuestViewState extends State<CreateQuestView> {
                     fit: BoxFit.cover,
                   ),
                 ),
+              if (vm.image == null && vm.imageUrl != null)
+                QuestImage(url: vm.imageUrl!),
               const SizedBox(height: 10),
               OutlinedButton.icon(
                 onPressed: vm.busy || vm.picking ? null : vm.pickImage,
@@ -140,7 +155,7 @@ class _CreateQuestViewState extends State<CreateQuestView> {
                 label: Text(
                   vm.picking
                       ? 'ABRIENDO GALERÍA…'
-                      : vm.image == null
+                      : vm.image == null && vm.imageUrl == null
                       ? 'ELEGIR FOTOGRAFÍA'
                       : 'CAMBIAR FOTOGRAFÍA',
                 ),
@@ -183,7 +198,9 @@ class _CreateQuestViewState extends State<CreateQuestView> {
               ],
               const SizedBox(height: 20),
               GameButton(
-                label: 'PUBLICAR MISIÓN',
+                label: vm.editingQuest == null
+                    ? 'PUBLICAR MISIÓN'
+                    : 'GUARDAR CAMBIOS',
                 busy: vm.busy,
                 icon: Icons.upload_rounded,
                 onPressed: vm.picking ? null : _publish,

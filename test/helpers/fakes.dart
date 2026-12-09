@@ -81,6 +81,19 @@ class FakeAuthRepository implements AuthRepository {
 }
 
 class FakeQuestRepository implements QuestRepository {
+  Quest? updated;
+  String? deleted;
+  @override
+  Future<Quest> update(Quest quest) async {
+    updated = quest;
+    return quest;
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    deleted = id;
+  }
+
   int publications = 0;
   bool fail = false;
   @override

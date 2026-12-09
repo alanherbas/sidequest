@@ -20,6 +20,18 @@ class CreateQuestViewModel extends BaseViewModel {
   String titleText = '', descriptionText = '';
   bool _attempted = false;
   int _generation = 0;
+  Quest? editingQuest;
+  void loadQuest(Quest quest) {
+    reset();
+    editingQuest = quest;
+    titleText = quest.title;
+    descriptionText = quest.description;
+    category = quest.category;
+    latitude = quest.latitude;
+    longitude = quest.longitude;
+    imageUrl = quest.imageUrl;
+  }
+
   bool get hasDraft => image != null || latitude != null;
   bool get canEdit => !busy;
   Future<void> pickImage() async {
@@ -95,7 +107,12 @@ class CreateQuestViewModel extends BaseViewModel {
   ) async {
     if (busy || picking) return null;
     error = Validators.title(title) ?? Validators.description(description);
-    if (error == null && image == null) error = 'Elige una fotografía.';
+    if (error == null && image == null && imageUrl == null) {
+      error = 'Elige una fotografía.';
+    }
+    if (editingQuest != null && editingQuest!.createdBy != user.uid) {
+      error = 'Solo puedes editar tus propias misiones.';
+    }
     if (error == null && !Validators.coordinates(latitude, longitude)) {
       error = 'Selecciona una ubicación en el mapa.';
     }
@@ -116,16 +133,32 @@ class CreateQuestViewModel extends BaseViewModel {
       notifyListeners();
       draftId ??= quests.newId();
       _attempted = true;
-      final quest = await quests.publish(
-        id: draftId!,
-        title: title.trim(),
-        description: description.trim(),
-        category: category,
-        imageUrl: imageUrl!,
-        latitude: latitude!,
-        longitude: longitude!,
-        creator: user,
-      );
+      final original = editingQuest;
+      final quest = original != null
+          ? await quests.update(
+              Quest(
+                id: original.id,
+                title: title.trim(),
+                description: description.trim(),
+                category: category,
+                imageUrl: imageUrl!,
+                latitude: latitude!,
+                longitude: longitude!,
+                createdBy: original.createdBy,
+                creatorName: original.creatorName,
+                createdAt: original.createdAt,
+              ),
+            )
+          : await quests.publish(
+              id: draftId!,
+              title: title.trim(),
+              description: description.trim(),
+              category: category,
+              imageUrl: imageUrl!,
+              latitude: latitude!,
+              longitude: longitude!,
+              creator: user,
+            );
       if (generation != _generation) return null;
       return quest;
     } catch (e) {
@@ -143,6 +176,7 @@ class CreateQuestViewModel extends BaseViewModel {
   void reset() {
     ++_generation;
     image = null;
+    editingQuest = null;
     imageUrl = null;
     draftId = null;
     _attempted = false;

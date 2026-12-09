@@ -162,7 +162,7 @@ void main() {
       await screenshot('06_detalle_publicado');
       await expectLater(
         FirebaseFirestore.instance.collection('quests').doc(id).update({
-          'title': 'Cambio prohibido',
+          'createdBy': 'Cambio prohibido de propietario',
         }),
         throwsA(
           isA<FirebaseException>().having(

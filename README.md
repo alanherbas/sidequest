@@ -17,6 +17,7 @@ La prueba entre dos cuentas reales, la revisión del estudiante y el video de de
 - Explorar misiones, consultar detalles y ubicación en mapa.
 - Autor y fecha de publicación visibles en las tarjetas de misiones, sin exponer correos de otros usuarios.
 - Publicar misiones con fotografía y coordenadas.
+- Editar o borrar las propias desde Misiones → Mis publicaciones. El borrado pide confirmación y conserva el historial SQLite ya guardado; las reglas verifican el propietario.
 - Aceptar y completar manualmente misiones.
 - Consultar misiones activas, completadas y progreso personal.
 
@@ -57,7 +58,7 @@ Firestore guarda perfiles privados y misiones compartidas. SQLite guarda progres
 ## Verificación
 
 - `flutter analyze`: sin observaciones.
-- `flutter test`: trece pruebas aprobadas el 09/12/2026; la prueba de red Cloudinary se omite por defecto. Incluye validaciones/modelos, reintento sin repetir subida, navegación protegida, edición de perfil, verificación de correo sin cambio anticipado, autor visible y SQLite real en archivo con unicidad, reapertura y separación por usuario.
+- `flutter test`: catorce pruebas aprobadas el 09/12/2026; la prueba de red Cloudinary se omite por defecto. Incluye validaciones/modelos, reintento sin repetir subida, navegación protegida, edición de perfil, verificación de correo sin cambio anticipado, autor visible y SQLite real en archivo con unicidad, reapertura y separación por usuario.
 - `integration_test/mvp_live_test.dart`: prueba opt-in Android con servicios reales, aprobada en 40 segundos. También verifica rechazo de contraseña incorrecta, lectura de perfil ajeno y modificación de misión no permitida. Los fakes de los tests unitarios no acreditan esas operaciones remotas.
 - `flutter build apk --debug --target lib/main.dart`: compilación Android verificada. Compilar no sustituye probar el recorrido.
 

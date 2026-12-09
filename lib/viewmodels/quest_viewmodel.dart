@@ -14,6 +14,27 @@ class QuestViewModel extends BaseViewModel {
   List<Quest> quests = const [];
   bool loading = false;
   String? error;
+  String? mutationError, deletingId;
+  Future<bool> deleteQuest(Quest quest) async {
+    if (deletingId != null || quest.createdBy != _uid) return false;
+    final generation = _generation;
+    deletingId = quest.id;
+    mutationError = null;
+    notifyListeners();
+    try {
+      await repository.delete(quest.id);
+      if (generation != _generation) return false;
+      quests = quests.where((q) => q.id != quest.id).toList();
+      return true;
+    } catch (e) {
+      if (generation == _generation) mutationError = friendlyError(e);
+      return false;
+    } finally {
+      deletingId = null;
+      notifyListeners();
+    }
+  }
+
   void bind(String? uid) {
     if (_uid == uid) return;
     _uid = uid;
@@ -22,6 +43,7 @@ class QuestViewModel extends BaseViewModel {
     _subscription = null;
     quests = const [];
     error = null;
+    mutationError = null;
     loading = uid != null;
     if (uid != null) _listen();
     notifyListeners();

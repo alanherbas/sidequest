@@ -29,6 +29,8 @@ abstract interface class QuestRepository {
     required Explorer creator,
   });
   String newId();
+  Future<Quest> update(Quest quest);
+  Future<void> delete(String id);
 }
 
 abstract interface class ProgressRepository {

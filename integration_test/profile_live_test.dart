@@ -10,6 +10,7 @@ import 'package:sidequest/firebase_options.dart';
 import 'package:sidequest/repositories/firebase_repositories.dart';
 import 'package:sidequest/services/firebase_auth_service.dart';
 import 'package:sidequest/services/firestore_service.dart';
+import 'package:sidequest/models/quest.dart';
 
 // Opt-in: requiere la sesión existente del estudiante; no necesita su contraseña.
 // Cambia temporalmente el nombre privado para verificar la escritura y lo restaura.
@@ -69,6 +70,60 @@ void main() {
       } finally {
         await repository.updateProfile(original.username);
       }
+      final questRepository = FirestoreQuestRepository(FirestoreService(db));
+      final questId = 'crud-check-${DateTime.now().millisecondsSinceEpoch}';
+      try {
+        final created = await questRepository.publish(
+          id: questId,
+          title: 'Prueba temporal de edición',
+          description:
+              'Verificación técnica temporal de edición y borrado propio.',
+          category: QuestCategory.exploration,
+          imageUrl: 'https://res.cloudinary.com/dvryoribw/image/upload/v1796607248/taou6bhozci3lrrrzrkd.png',
+          latitude: -16.49,
+          longitude: -68.13,
+          creator: original,
+        );
+        final changed = Quest(
+          id: created.id,
+          title: 'Edición confirmada',
+          description: created.description,
+          category: created.category,
+          imageUrl: created.imageUrl,
+          latitude: created.latitude,
+          longitude: created.longitude,
+          createdBy: created.createdBy,
+          creatorName: created.creatorName,
+          createdAt: created.createdAt,
+        );
+        final updated = await questRepository.update(changed);
+        expect(updated.title, 'Edición confirmada');
+        expect(updated.createdBy, created.createdBy);
+        expect(updated.createdAt, created.createdAt);
+        await expectLater(
+          db.collection('quests').doc(questId).update({
+            'createdBy': 'otro-uid',
+          }),
+          throwsA(
+            isA<FirebaseException>().having(
+              (e) => e.code,
+              'code',
+              'permission-denied',
+            ),
+          ),
+        );
+        await questRepository.delete(questId);
+        expect(
+          (await db
+                  .collection('quests')
+                  .doc(questId)
+                  .get(const GetOptions(source: Source.server)))
+              .exists,
+          isFalse,
+        );
+      } finally {
+        await questRepository.delete(questId);
+      }
       final restored = await ref.get(const GetOptions(source: Source.server));
       expect(restored.data()?['username'], original.username);
       await File(
@@ -76,6 +131,8 @@ void main() {
       ).writeAsString(
         jsonEncode({
           'profileNameUpdatedOnServer': true,
+          'ownQuestEditedAndDeleted': true,
+          'questOwnerImmutable': true,
           'profileRecovered': true,
           'uidEmailDatePreserved': true,
           'unverifiedEmailDenied': true,

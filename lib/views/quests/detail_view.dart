@@ -26,7 +26,10 @@ class _DetailViewState extends State<DetailView> {
 
   void _load() {
     final local = context.read<ProgressViewModel>().localQuest(widget.questId);
-    _quest = local != null
+    final current = context.read<QuestViewModel>().byId(widget.questId);
+    _quest = current != null
+        ? Future.value(current)
+        : local != null
         ? Future.value(local)
         : context.read<QuestViewModel>().find(widget.questId);
   }
