@@ -11,6 +11,7 @@ import '../views/profile/profile_view.dart';
 import '../views/quests/create_quest_view.dart';
 import '../views/quests/detail_view.dart';
 import '../views/quests/quest_log_view.dart';
+import '../views/quests/edit_quest_view.dart';
 
 GoRouter buildRouter(AuthViewModel auth) => GoRouter(
   initialLocation: '/explore',
@@ -33,6 +34,11 @@ GoRouter buildRouter(AuthViewModel auth) => GoRouter(
     ),
   ),
   routes: [
+    GoRoute(
+      path: '/edit/:id',
+      builder: (_, state) =>
+          EditQuestView(questId: state.pathParameters['id']!),
+    ),
     GoRoute(
       path: '/loading',
       builder: (_, state) =>
