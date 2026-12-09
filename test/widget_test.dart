@@ -30,13 +30,24 @@ void main() {
       expect(find.text('Escribe tu contraseña.'), findsOneWidget);
       auth.emit(testExplorer);
       await tester.pumpAndSettle();
-      expect(find.text('MISIONES PARA DESCUBRIR'), findsOneWidget);
+      expect(find.text('Misiones de la comunidad'), findsOneWidget);
       await tester.tap(find.byIcon(Icons.flag_outlined).last);
       await tester.pumpAndSettle();
-      expect(find.text('CADA MISIÓN\nCUENTA.'), findsOneWidget);
+      expect(find.text('Misiones'), findsNWidgets(2));
       await tester.tap(find.byIcon(Icons.person_outline).last);
       await tester.pumpAndSettle();
       expect(find.text(testExplorer.email), findsOneWidget);
+      await tester.ensureVisible(find.text('Editar cuenta'));
+      await tester.tap(find.text('Editar cuenta'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextFormField).first,
+        'Nombre actualizado',
+      );
+      await tester.tap(find.text('Guardar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Nombre actualizado'), findsOneWidget);
+      expect(auth.account!.username, 'Nombre actualizado');
       final ctx = tester.element(find.text(testExplorer.email));
       await ctx.read<AuthViewModel>().logout();
       await tester.pumpAndSettle();

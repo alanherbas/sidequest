@@ -9,6 +9,9 @@ abstract interface class AuthRepository {
   Future<void> login(String email, String password);
   Future<void> register(String username, String email, String password);
   Future<Explorer> recoverProfile();
+  Future<Explorer> updateProfile(String username);
+  Future<void> requestEmailChange(String email, String password);
+  Future<Explorer> refreshAccount();
   Future<void> logout();
 }
 

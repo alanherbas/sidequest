@@ -63,7 +63,7 @@ class _DetailViewState extends State<DetailView> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Misión aceptada. La encontrarás en Quest Log.'),
+          content: Text('Misión aceptada. La encontrarás en Misiones.'),
         ),
       );
     }

@@ -25,11 +25,7 @@ class _QuestLogViewState extends State<QuestLogView> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(20),
         children: [
-          const SectionHeader(
-            eyebrow: 'Quest Log · Tu historia',
-            title: 'CADA MISIÓN\nCUENTA.',
-            subtitle: 'Tu progreso se guarda en este dispositivo, separado por cuenta.',
-          ),
+          const SectionHeader(title: 'Misiones'),
           const SizedBox(height: 22),
           SegmentedButton<QuestStatus>(
             segments: [
@@ -58,8 +54,8 @@ class _QuestLogViewState extends State<QuestLogView> {
             )
           else if (items.isEmpty)
             const MessagePanel(
-              title: 'Un capítulo por escribir',
-              message: 'Explora el tablero y acepta tu próxima misión.',
+              title: 'No hay misiones en esta lista',
+              message: 'Las misiones que aceptes aparecerán aquí.',
             )
           else
             ...items.map(

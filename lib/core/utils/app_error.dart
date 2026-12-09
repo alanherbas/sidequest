@@ -24,6 +24,12 @@ String friendlyError(Object error) {
         'Este correo ya tiene una cuenta. Inicia sesión.',
       'invalid-email' => 'El correo no es válido.',
       'weak-password' => 'Elige una contraseña más segura.',
+      'requires-recent-login' =>
+        'Confirma tu contraseña actual o vuelve a iniciar sesión.',
+      'user-token-expired' || 'invalid-user-token' =>
+        'Vuelve a iniciar sesión con tu correo actualizado.',
+      'operation-not-allowed' =>
+        'No se pudo realizar el cambio. Revisa la configuración de tu cuenta.',
       'too-many-requests' => 'Demasiados intentos. Espera un momento.',
       'user-disabled' => 'Esta cuenta está deshabilitada.',
       'network-request-failed' ||

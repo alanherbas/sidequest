@@ -28,31 +28,34 @@ class ExploreView extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
           SectionHeader(
-            eyebrow: 'Quest Board · Hola, $name',
-            title: 'SAL DE\nLA RUTINA.',
-            subtitle: 'Encuentra una misión. Hazla parte de tu historia.',
+            eyebrow: 'Hola, $name',
+            title: 'Explorar',
+            subtitle: 'Descubre las misiones de otros exploradores.',
           ),
           const SizedBox(height: 24),
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: GameColors.lime,
+              color: GameColors.panel,
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(
               children: [
-                const Icon(Icons.bolt, color: GameColors.dark, size: 30),
+                const Icon(
+                  Icons.flag_outlined,
+                  color: GameColors.lime,
+                  size: 24,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     '${progress.completedCount} completadas · ${progress.activeCount} en curso',
                     style: const TextStyle(
-                      color: GameColors.dark,
-                      fontWeight: FontWeight.w900,
+                      color: GameColors.cream,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
-                const Icon(Icons.north_east, color: GameColors.dark),
               ],
             ),
           ),
@@ -61,9 +64,9 @@ class ExploreView extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           Text(
-            'MISIONES PARA DESCUBRIR',
+            'Misiones de la comunidad',
             style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w900),
+                ?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 16),
           if (board.loading)

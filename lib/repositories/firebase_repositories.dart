@@ -32,6 +32,25 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> logout() => auth.logout();
+
+  @override
+  Future<Explorer> updateProfile(String username) async {
+    final user = current;
+    if (user == null) throw const AppException('Vuelve a iniciar sesión.');
+    await store.ensureProfile(user);
+    // Firestore es la fuente del nombre del perfil, también al iniciar sesión.
+    return store.updateProfile(user, username);
+  }
+
+  @override
+  Future<void> requestEmailChange(String email, String password) =>
+      auth.requestEmailChange(email, password);
+
+  @override
+  Future<Explorer> refreshAccount() async {
+    await auth.reload();
+    return recoverProfile();
+  }
 }
 
 class FirestoreQuestRepository implements QuestRepository {

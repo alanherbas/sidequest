@@ -28,6 +28,50 @@ class QuestCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                children: [
+                  const CircleAvatar(
+                    radius: 16,
+                    backgroundColor: GameColors.dark,
+                    child: Icon(
+                      Icons.person_outline,
+                      size: 19,
+                      color: GameColors.lime,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          quest.creatorName.trim().isEmpty
+                              ? 'Explorador'
+                              : quest.creatorName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                          ),
+                        ),
+                        Text(
+                          quest.createdAt == null
+                              ? 'Compartió una misión'
+                              : 'Publicado el ${_date(quest.createdAt!)}',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Color(0xFFB6C9BC),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
             Stack(
               children: [
                 QuestImage(url: quest.imageUrl),
@@ -53,7 +97,7 @@ class QuestCard extends StatelessWidget {
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          quest.category.label.toUpperCase(),
+                          quest.category.label,
                           style: const TextStyle(
                             color: GameColors.lime,
                             fontWeight: FontWeight.bold,
@@ -61,13 +105,13 @@ class QuestCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const Icon(Icons.north_east, size: 18),
                     ],
                   ),
                   const SizedBox(height: 10),
                   Text(
                     quest.title,
-                    style: Theme.of(context).textTheme.titleLarge,
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(fontSize: 21, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -97,4 +141,9 @@ class QuestCard extends StatelessWidget {
       ),
     ),
   );
+
+  static String _date(DateTime value) {
+    final date = value.toLocal();
+    return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+  }
 }

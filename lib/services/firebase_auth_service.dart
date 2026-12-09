@@ -42,4 +42,20 @@ class FirebaseAuthService {
   }
 
   Future<void> logout() => auth.signOut();
+
+  Future<void> requestEmailChange(String email, String password) async {
+    final user = auth.currentUser;
+    if (user?.email == null) {
+      throw FirebaseAuthException(code: 'unauthenticated');
+    }
+    await user!.reauthenticateWithCredential(
+      EmailAuthProvider.credential(email: user.email!, password: password),
+    );
+    await user.verifyBeforeUpdateEmail(email);
+  }
+
+  Future<void> reload() async {
+    await auth.currentUser?.reload();
+    await auth.currentUser?.getIdToken(true);
+  }
 }
