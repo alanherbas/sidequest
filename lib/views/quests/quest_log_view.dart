@@ -168,13 +168,27 @@ class _QuestLogViewState extends State<QuestLogView> {
               )
             else
               ...items.map(
-                (e) => QuestCard(
-                  quest: e.quest,
-                  status: e.status,
-                  footer: e.completedAt == null
-                      ? 'Aceptada · ${_date(e.acceptedAt)}'
-                      : 'Completada · ${_date(e.completedAt!)}',
-                  onTap: () => context.push('/quest/${e.quest.id}'),
+                (e) => Column(
+                  children: [
+                    QuestCard(
+                      quest: e.quest,
+                      status: e.status,
+                      footer: e.completedAt == null
+                          ? 'Aceptada · ${_date(e.acceptedAt)}'
+                          : 'Completada · ${_date(e.completedAt!)}',
+                      onTap: () => context.push('/quest/${e.quest.id}'),
+                    ),
+                    if (e.status == QuestStatus.completed)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 20),
+                        child: OutlinedButton.icon(
+                          onPressed: () =>
+                              context.push('/experience/${e.quest.id}'),
+                          icon: const Icon(Icons.auto_stories_outlined),
+                          label: const Text('MI EXPERIENCIA'),
+                        ),
+                      ),
+                  ],
                 ),
               ),
           ],

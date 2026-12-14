@@ -6,7 +6,7 @@ Aplicación móvil de exploración urbana que transforma actividades cotidianas 
 
 ## Estado
 
-MVP Android integrado en `main`. El 07/12/2026 se verificó en Android 15 un recorrido real con Firebase Authentication, lectura de perfil, publicación Cloudinary → Firestore confirmada por servidor, detalle, marcador, aceptación, finalización y reapertura de SQLite. En la app normal también se comprobó el mapa OSM, la galería, la selección de coordenadas, el cierre de sesión y la consulta del progreso después de reiniciar sin conexión. Las misiones de verificación están identificadas como pruebas técnicas y usan capturas autorizadas de la aplicación.
+Versión Android 1.1.0: cancelación de misiones, experiencias privadas con fotografías y mapas con ubicación del dispositivo y búsqueda. La ampliación se comprobó en Android 15 usando las misiones existentes en modo lectura y una SQLite temporal, sin introducir registros de prueba en la base del integrante. La versión previa del MVP ya verificó Firebase Authentication, publicación Cloudinary → Firestore confirmada por servidor, detalle, marcador, progreso persistente y cierre de sesión.
 
 La prueba entre dos cuentas reales, la revisión del estudiante y el video de defensa se registran por separado; no se presentan como resultados de las pruebas automáticas. [PR de implementación e integración](https://github.com/alanherbas/sidequest/pull/1).
 
@@ -18,7 +18,9 @@ La prueba entre dos cuentas reales, la revisión del estudiante y el video de de
 - Autor y fecha de publicación visibles en las tarjetas de misiones, sin exponer correos de otros usuarios.
 - Publicar misiones con fotografía y coordenadas.
 - Editar o borrar las propias desde Misiones → Mis publicaciones. El borrado pide confirmación y conserva el historial SQLite ya guardado; las reglas verifican el propietario.
-- Aceptar y completar manualmente misiones.
+- Aceptar y cancelar misiones activas con confirmación, sin borrar la publicación.
+- Completar con un relato obligatorio, hasta cinco fotos opcionales y una segunda confirmación. Consultar «Mi experiencia» en el historial.
+- Mapa y selector centrados en la ubicación del dispositivo (con permiso), buscador de lugares/ciudades/países y botón «Mi ubicación».
 - Consultar misiones activas, completadas y progreso personal.
 
 ## Tecnologías
@@ -55,11 +57,24 @@ Referencia de configuración: [Firebase para Flutter](https://firebase.google.co
 
 Firestore guarda perfiles privados y misiones compartidas. SQLite guarda progreso personal por `user_id` y `quest_id`, con unicidad y estados activa/completada. La finalización es manual; no hay GPS obligatorio, sincronización de progreso entre dispositivos ni garantía de imágenes remotas offline. Si falla Firestore después de subir una foto, se conserva la URL para reintentar; pueden quedar imágenes huérfanas, sin borrado administrativo desde el cliente.
 
+### Experiencias y migración local
+
+SQLite versión 2 añade `experience_text` y `experience_photos` (lista JSON de rutas) mediante `ALTER TABLE`, conservando los registros de la versión 1. Cancelar elimina únicamente la aceptación activa del usuario. Completar exige un relato de hasta 2000 caracteres y admite cero a cinco fotos JPG/PNG/WebP de hasta 5 MB cada una. Se guardan copias en el directorio privado de documentos de la app, separadas por cuenta: no se publica el relato ni se suben estas fotos personales a Firestore/Cloudinary. Los historiales antiguos siguen disponibles aunque no tengan relato. Borrar los datos de la app elimina también estas experiencias y fotos locales.
+
+### Ubicación y búsqueda
+
+`geolocator` solicita ubicación únicamente en primer plano para centrar el mapa y el selector. Si se deniega el permiso, el GPS está desactivado o no responde, se muestra un aviso y siguen disponibles la búsqueda y la selección manual. Al abrir una misión concreta o editar su ubicación, se conserva el punto de esa misión. No hay seguimiento en segundo plano ni verificación GPS de finalización.
+
+Las búsquedas se envían explícitamente al pulsar Buscar/Enter, con Photon sobre datos OSM, caché de sesión y separación mínima de un segundo entre peticiones. No se envía automáticamente la posición del dispositivo al buscador. El servidor de demostración tiene disponibilidad y uso limitados; puede sustituirse con `--dart-define=PLACE_SEARCH_URL=https://tu-servidor/api/`. [API y condiciones de Photon](https://photon.komoot.io/).
+
+`integration_test/experience_upgrade_test.dart` verifica la ampliación con lectura de las misiones existentes, una SQLite temporal y fotos en un directorio temporal. No publica, edita ni borra documentos Firestore. Requiere una sesión iniciada personalmente y ubicación del emulador configurada. No utilizar la prueba anterior `mvp_live_test.dart` sobre datos que se deban preservar: esa prueba anterior sí crea publicaciones técnicas.
+
 ## Verificación
 
 - `flutter analyze`: sin observaciones.
-- `flutter test`: catorce pruebas aprobadas el 09/12/2026; la prueba de red Cloudinary se omite por defecto. Incluye validaciones/modelos, reintento sin repetir subida, navegación protegida, edición de perfil, verificación de correo sin cambio anticipado, autor visible y SQLite real en archivo con unicidad, reapertura y separación por usuario.
-- `integration_test/mvp_live_test.dart`: prueba opt-in Android con servicios reales, aprobada en 40 segundos. También verifica rechazo de contraseña incorrecta, lectura de perfil ajeno y modificación de misión no permitida. Los fakes de los tests unitarios no acreditan esas operaciones remotas.
+- `flutter test`: 22 pruebas aprobadas; la prueba de red Cloudinary se omite por defecto. Incluye validaciones/modelos, reintento sin repetir subida, navegación protegida, cuenta editable, autor visible, SQLite real con unicidad/reapertura/aislamiento, migración v1→v2, cancelación, relato obligatorio, doble confirmación, fotos privadas y búsqueda/ubicación tardía.
+- `integration_test/experience_upgrade_test.dart`: ampliación verificada en Android (54 s), con sesión real, lectura Firestore, foto de una misión existente, progreso/fotos temporales, cancelación, relato, dos fotos, segunda confirmación, reapertura, GPS simulado del emulador y búsqueda Photon real. El selector de fotografías se inyecta en esta prueba; la multiselección en galería puede comprobarse manualmente en el dispositivo.
+- `integration_test/mvp_live_test.dart`: prueba opt-in del recorrido original, verificado antes de la ampliación en 40 s. La adaptación del formulario se conserva para futuros recorridos; no se ejecutó sobre los datos actuales para evitar publicaciones técnicas.
 - `flutter build apk --debug --target lib/main.dart`: compilación Android verificada. Compilar no sustituye probar el recorrido.
 
 La prueba de integración requiere una sesión iniciada personalmente en la app y una imagen propia/autorizada llamada `sidequest-probe.png` en su directorio interno `files/`. Crea una misión técnica real y registra progreso; ejecutarla tiene efectos en los servicios y no elimina sus datos. En un emulador de desarrollo, copiar la imagen mediante `adb push` y `adb shell run-as com.alanherbas.sidequest` antes de ejecutar:

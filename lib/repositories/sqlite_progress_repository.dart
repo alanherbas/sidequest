@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:sqflite/sqflite.dart';
 
 import '../models/quest.dart';
@@ -31,6 +33,10 @@ class SqliteProgressRepository implements ProgressRepository {
               'createdAt': r['quest_created_at'],
             }),
             userId: uid,
+            experience: r['experience_text'] as String?,
+            photoPaths: (jsonDecode(
+              r['experience_photos'] as String? ?? '[]',
+            ) as List).cast<String>(),
             status: r['status'] == 'completed'
                 ? QuestStatus.completed
                 : QuestStatus.active,
@@ -72,17 +78,42 @@ class SqliteProgressRepository implements ProgressRepository {
   }
 
   @override
-  Future<bool> complete(String uid, String questId) async {
+  Future<bool> complete(
+    String uid,
+    String questId, {
+    required String experience,
+    List<String> photoPaths = const [],
+  }) async {
+    if (experience.trim().isEmpty ||
+        experience.trim().length > 2000 ||
+        photoPaths.length > 5) {
+      throw ArgumentError(
+        'Escribe tu experiencia (máximo 2000 caracteres) y adjunta hasta 5 fotos.',
+      );
+    }
     final db = await service.database;
     final changed = await db.update(
       'user_quests',
       {
         'status': 'completed',
         'completed_at': DateTime.now().toUtc().millisecondsSinceEpoch,
+        'experience_text': experience.trim(),
+        'experience_photos': jsonEncode(photoPaths),
       },
       where: 'user_id = ? AND quest_id = ? AND status = ?',
       whereArgs: [uid, questId, 'active'],
     );
     return changed == 1;
+  }
+
+  @override
+  Future<bool> cancel(String uid, String questId) async {
+    final db = await service.database;
+    return await db.delete(
+          'user_quests',
+          where: 'user_id = ? AND quest_id = ? AND status = ?',
+          whereArgs: [uid, questId, 'active'],
+        ) ==
+        1;
   }
 }

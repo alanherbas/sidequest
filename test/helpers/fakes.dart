@@ -124,9 +124,54 @@ class FakeProgressRepository implements ProgressRepository {
   @override
   Future<List<UserQuest>> list(String uid) async => records[uid] ?? [];
   @override
-  Future<void> accept(String uid, Quest quest) async {}
+  Future<void> accept(String uid, Quest quest) async {
+    final list = records.putIfAbsent(uid, () => []);
+    if (!list.any((e) => e.quest.id == quest.id)) {
+      list.add(
+        UserQuest(
+          quest: quest,
+          userId: uid,
+          status: QuestStatus.active,
+          acceptedAt: DateTime.now(),
+        ),
+      );
+    }
+  }
+
   @override
-  Future<bool> complete(String uid, String questId) async => false;
+  Future<bool> complete(
+    String uid,
+    String questId, {
+    required String experience,
+    List<String> photoPaths = const [],
+  }) async {
+    final list = records[uid] ?? [];
+    final index = list.indexWhere(
+      (e) => e.quest.id == questId && e.status == QuestStatus.active,
+    );
+    if (index < 0) return false;
+    final old = list[index];
+    list[index] = UserQuest(
+      quest: old.quest,
+      userId: uid,
+      status: QuestStatus.completed,
+      acceptedAt: old.acceptedAt,
+      completedAt: DateTime.now(),
+      experience: experience,
+      photoPaths: photoPaths,
+    );
+    return true;
+  }
+
+  @override
+  Future<bool> cancel(String uid, String questId) async {
+    final list = records[uid] ?? [];
+    final before = list.length;
+    list.removeWhere(
+      (e) => e.quest.id == questId && e.status == QuestStatus.active,
+    );
+    return before != list.length;
+  }
 }
 
 class FakeImageRepository implements ImageRepository {

@@ -28,6 +28,21 @@ class ImagePickerService {
     return lost.files?.isNotEmpty == true ? _read(lost.files!.first) : null;
   }
 
+  Future<List<PickedImage>> pickMany({int limit = 5}) async {
+    final files = await _picker.pickMultiImage(
+      maxWidth: 2000,
+      imageQuality: 88,
+    );
+    if (files.length > limit) {
+      throw ArgumentError('Puedes adjuntar hasta $limit fotografías más.');
+    }
+    final images = <PickedImage>[];
+    for (final file in files) {
+      images.add(await _read(file));
+    }
+    return images;
+  }
+
   Future<PickedImage> _read(XFile file) async {
     if (await file.length() > ImageRules.maxBytes) {
       // Validar antes de leer todo el archivo en memoria.

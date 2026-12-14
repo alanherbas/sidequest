@@ -36,7 +36,13 @@ abstract interface class QuestRepository {
 abstract interface class ProgressRepository {
   Future<List<UserQuest>> list(String uid);
   Future<void> accept(String uid, Quest quest);
-  Future<bool> complete(String uid, String questId);
+  Future<bool> complete(
+    String uid,
+    String questId, {
+    required String experience,
+    List<String> photoPaths = const [],
+  });
+  Future<bool> cancel(String uid, String questId);
 }
 
 abstract interface class ImageRepository {

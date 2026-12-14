@@ -195,13 +195,33 @@ void main() {
       await tester.tap(find.text('COMPLETAR MISIÓN'));
       await tester.pump();
       await until(
+        () => find.text('Registrar mi experiencia').evaluate().isNotEmpty,
+      );
+      await tester.enterText(
+        find.byType(TextFormField).first,
+        'Experiencia de la prueba de integración opt-in.',
+      );
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.ensureVisible(find.text('COMPLETAR MISIÓN'));
+      await tester.tap(find.text('COMPLETAR MISIÓN'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('SÍ, COMPLETAR'));
+      await tester.pump();
+      await until(
         () => find.text('¡MISIÓN\nCOMPLETADA!').evaluate().isNotEmpty,
       );
       await screenshot('08_mision_completada');
       await tester.tap(find.text('SEGUIR EXPLORANDO'));
       await tester.pump();
       final repository = progress.repository as SqliteProgressRepository;
-      expect(await repository.complete(account.uid, id), isFalse);
+      expect(
+        await repository.complete(
+          account.uid,
+          id,
+          experience: 'Repetición controlada',
+        ),
+        isFalse,
+      );
       final before = (await repository.list(account.uid))
           .singleWhere((e) => e.quest.id == id);
       expect(before.status, QuestStatus.completed);

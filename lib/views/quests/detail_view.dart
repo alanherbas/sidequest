@@ -37,7 +37,9 @@ class _DetailViewState extends State<DetailView> {
   Future<void> _act(Quest quest) async {
     final progress = context.read<ProgressViewModel>();
     final completing = progress.status(quest.id) == QuestStatus.active;
-    final success = await progress.act(quest);
+    final success = completing
+        ? await context.push<bool>('/complete/${quest.id}') == true
+        : await progress.act(quest);
     if (!mounted || !success) return;
     if (completing) {
       await showDialog<void>(
@@ -67,6 +69,37 @@ class _DetailViewState extends State<DetailView> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Misión aceptada. La encontrarás en Misiones.'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _cancel(Quest quest) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const Text('¿Cancelar misión?'),
+        content: const Text(
+          'Volverá a estar disponible. No se borrará la publicación.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: const Text('VOLVER'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: const Text('CANCELAR MISIÓN'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+    final success = await context.read<ProgressViewModel>().cancel(quest);
+    if (mounted && success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Misión cancelada. Puedes aceptarla de nuevo.'),
         ),
       );
     }
@@ -146,6 +179,19 @@ class _DetailViewState extends State<DetailView> {
                       label: const Text('VER UBICACIÓN'),
                     ),
                     ErrorNotice(progress.error),
+                    if (status == QuestStatus.active)
+                      OutlinedButton.icon(
+                        onPressed: progress.busy ? null : () => _cancel(quest),
+                        icon: const Icon(Icons.close),
+                        label: const Text('CANCELAR MISIÓN'),
+                      ),
+                    if (status == QuestStatus.completed)
+                      OutlinedButton.icon(
+                        onPressed: () =>
+                            context.push('/experience/${quest.id}'),
+                        icon: const Icon(Icons.auto_stories_outlined),
+                        label: const Text('MI EXPERIENCIA'),
+                      ),
                     const SizedBox(height: 12),
                     if (status != QuestStatus.completed)
                       GameButton(

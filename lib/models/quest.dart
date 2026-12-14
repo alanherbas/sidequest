@@ -83,10 +83,14 @@ class UserQuest {
     required this.status,
     required this.acceptedAt,
     this.completedAt,
+    this.experience,
+    this.photoPaths = const [],
   });
   final Quest quest;
   final String userId;
   final QuestStatus status;
   final DateTime acceptedAt;
   final DateTime? completedAt;
+  final String? experience;
+  final List<String> photoPaths;
 }
