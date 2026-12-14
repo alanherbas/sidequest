@@ -10,6 +10,9 @@ import '../../core/utils/app_error.dart';
 import '../../models/quest.dart';
 import '../../viewmodels/progress_viewmodel.dart';
 import '../../viewmodels/quest_viewmodel.dart';
+import '../../viewmodels/map_viewmodel.dart';
+import '../../services/location_service.dart';
+import '../../services/place_search_service.dart';
 import '../../widgets/game_widgets.dart';
 
 class MapView extends StatefulWidget {
@@ -27,6 +30,11 @@ class MapView extends StatefulWidget {
 }
 
 class _MapViewState extends State<MapView> {
+  final _map = MapController();
+  final _search = TextEditingController();
+  late final MapViewModel _vm;
+  bool _ready = false;
+  int _focusRevision = 0;
   late Future<Quest?> _target;
   LatLng? _chosen;
   Quest? _selected;
@@ -35,6 +43,16 @@ class _MapViewState extends State<MapView> {
   @override
   void initState() {
     super.initState();
+    _vm = MapViewModel(
+      context.read<LocationService>(),
+      context.read<PlaceSearchService>(),
+    );
+    _vm.addListener(_changed);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.questId == null && widget.initialLocation == null) {
+        _vm.locate();
+      }
+    });
     _chosen = widget.initialLocation;
     final id = widget.questId;
     final local = id == null
@@ -43,6 +61,24 @@ class _MapViewState extends State<MapView> {
     _target = id == null || local != null
         ? Future.value(local)
         : context.read<QuestViewModel>().find(id);
+  }
+
+  void _changed() {
+    if (!mounted) return;
+    if (_ready && _vm.focus != null && _focusRevision != _vm.focusRevision) {
+      _focusRevision = _vm.focusRevision;
+      _map.move(_vm.focus!, 15);
+    }
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _vm.removeListener(_changed);
+    _vm.dispose();
+    _search.dispose();
+    _map.dispose();
+    super.dispose();
   }
 
   void _tileFailed() {
@@ -90,19 +126,29 @@ class _MapViewState extends State<MapView> {
             _chosen ??
             (target != null
                 ? LatLng(target.latitude, target.longitude)
-                : items.isNotEmpty
-                ? LatLng(items.first.latitude, items.first.longitude)
-                : const LatLng(-16.4897, -68.1193));
+                : const LatLng(0, 0));
         final content = Stack(
           children: [
             FlutterMap(
+              mapController: _map,
               key: ValueKey(widget.questId ?? 'world'),
               options: MapOptions(
                 initialCenter: center,
-                initialZoom: target != null || widget.selectLocation ? 15 : 13,
+                initialZoom: target != null || _chosen != null ? 15 : 2,
+                onMapReady: () {
+                  _ready = true;
+                  if (_vm.focus != null) {
+                    _focusRevision = _vm.focusRevision;
+                    _map.move(_vm.focus!, 15);
+                  }
+                },
+                onPositionChanged: (_, hasGesture) {
+                  if (hasGesture) _vm.interacted();
+                },
                 minZoom: 2,
                 maxZoom: 19,
                 onTap: (position, point) {
+                  _vm.interacted();
                   if (widget.selectLocation) {
                     setState(() => _chosen = point);
                   } else {
@@ -119,6 +165,20 @@ class _MapViewState extends State<MapView> {
                 ),
                 MarkerLayer(
                   markers: [
+                    if (_vm.currentPoint != null)
+                      Marker(
+                        point: _vm.currentPoint!,
+                        width: 30,
+                        height: 30,
+                        child: const Tooltip(
+                          message: 'Tu ubicación',
+                          child: Icon(
+                            Icons.my_location,
+                            color: Colors.blue,
+                            size: 26,
+                          ),
+                        ),
+                      ),
                     if (!widget.selectLocation)
                       ...items.map(
                         (q) => Marker(
@@ -157,6 +217,109 @@ class _MapViewState extends State<MapView> {
               right: 12,
               child: Column(
                 children: [
+                  Material(
+                    color: GameColors.dark,
+                    borderRadius: BorderRadius.circular(12),
+                    child: TextField(
+                      controller: _search,
+                      textInputAction: TextInputAction.search,
+                      decoration: InputDecoration(
+                        hintText: 'Lugar, ciudad o país',
+                        prefixIcon: const Icon(Icons.search),
+                        suffixIcon: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (_vm.searching)
+                              const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            else
+                              IconButton(
+                                tooltip: 'Buscar lugar',
+                                icon: const Icon(Icons.arrow_forward),
+                                onPressed: () {
+                                  FocusScope.of(context).unfocus();
+                                  _vm.search(_search.text);
+                                },
+                              ),
+                            IconButton(
+                              tooltip: 'Limpiar búsqueda',
+                              icon: const Icon(Icons.close),
+                              onPressed: () {
+                                _search.clear();
+                                _vm.clearSearch();
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                      onSubmitted: (value) {
+                        FocusScope.of(context).unfocus();
+                        _vm.search(value);
+                      },
+                    ),
+                  ),
+                  if (_vm.results.isNotEmpty)
+                    Material(
+                      color: GameColors.dark,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxHeight: 210),
+                        child: ListView(
+                          shrinkWrap: true,
+                          padding: EdgeInsets.zero,
+                          children: _vm.results
+                              .map(
+                                (place) => ListTile(
+                                  dense: true,
+                                  leading: const Icon(Icons.place_outlined),
+                                  title: Text(
+                                    place.name,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  onTap: () {
+                                    FocusScope.of(context).unfocus();
+                                    setState(() {
+                                      _selected = null;
+                                      if (widget.selectLocation) {
+                                        _chosen = place.point;
+                                      }
+                                    });
+                                    _vm.select(place);
+                                  },
+                                ),
+                              )
+                              .toList(),
+                        ),
+                      ),
+                    ),
+                  if (_vm.searchError != null) _mapNotice(_vm.searchError!),
+                  if (_vm.locationError != null)
+                    Material(
+                      color: GameColors.dark,
+                      child: Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                _vm.locationError!,
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: 'Configurar ubicación',
+                              onPressed: () => _vm.location.openSettings(),
+                              icon: const Icon(Icons.settings_outlined),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   if (widget.selectLocation)
                     _mapNotice('Toca el mapa para elegir la ubicación.'),
                   if (!widget.selectLocation && board.loading)
@@ -209,6 +372,25 @@ class _MapViewState extends State<MapView> {
                       : () => context.pop(_chosen),
                 ),
               ),
+            Positioned(
+              right: 16,
+              bottom: 145,
+              child: Material(
+                color: GameColors.lime,
+                shape: const CircleBorder(),
+                child: IconButton(
+                  tooltip: 'Mi ubicación',
+                  onPressed: _vm.locating ? null : _vm.locate,
+                  icon: _vm.locating
+                      ? const SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.my_location, color: GameColors.dark),
+                ),
+              ),
+            ),
             Positioned(
               bottom: 4,
               right: 4,

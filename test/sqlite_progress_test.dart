@@ -30,13 +30,34 @@ void main() {
         QuestStatus.active,
       );
       expect(await repository.list('account-b'), isEmpty);
-      expect(await repository.complete('account-b', testQuest.id), isFalse);
-      expect(await repository.complete('account-a', testQuest.id), isTrue);
+      expect(
+        await repository.complete(
+          'account-b',
+          testQuest.id,
+          experience: 'Relato de prueba',
+        ),
+        isFalse,
+      );
+      expect(
+        await repository.complete(
+          'account-a',
+          testQuest.id,
+          experience: 'Relato de prueba',
+        ),
+        isTrue,
+      );
       final completedAt = (await repository.list('account-a'))
           .single
           .completedAt;
       expect(completedAt, isNotNull);
-      expect(await repository.complete('account-a', testQuest.id), isFalse);
+      expect(
+        await repository.complete(
+          'account-a',
+          testQuest.id,
+          experience: 'Otro relato',
+        ),
+        isFalse,
+      );
       await repository.accept('account-a', testQuest);
       expect(
         (await repository.list('account-a')).single.completedAt,
